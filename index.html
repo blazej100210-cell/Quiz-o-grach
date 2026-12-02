@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Gamingowy</title>
+<style>
+body{background:#101322;color:white;font-family:Arial;text-align:center;padding:20px}
+main{max-width:650px;margin:30px auto;background:#202943;padding:25px;border-radius:18px}
+h1{color:#55d6ff}
+.answer{display:block;width:100%;padding:16px;margin:10px 0;background:#303e60;color:white;border:2px solid #55d6ff;border-radius:10px;font-size:17px;cursor:pointer}
+.answer:hover{background:#40577e}
+#next{padding:14px;background:#55d6ff;border:0;border-radius:9px;cursor:pointer;font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+<h1>🎮 QUIZ GAMINGOWY</h1>
+<p id="progress"></p>
+<h2 id="question"></h2>
+<div id="answers"></div>
+<p id="feedback"></p>
+<button id="next" hidden>Następne pytanie ➜</button>
+</main>
+<script>
+const questions=[
+["Jak nazywa się rankingowy tryb CS2?",["Premier","Deathmatch","Casual","Arms Race"],0],
+["Jak nazywa się wybuchowy mob Minecraft?",["Zombie","Creeper","Enderman","Szkielet"],1],
+["Ilu zawodników ma drużyna w FIFA?",["9","10","11","12"],2],
+["Jak nazywa się zagranie piłki w powietrzu w Rocket League?",["Drift","Aerial","Demo","Save"],1],
+["Co jest charakterystyczne dla Fortnite?",["Budowanie","Wyłącznie wyścigi","Hokej","Tenis"],0]
+];
+let current=0,score=0,locked=false;
+const question=document.getElementById("question");
+const answers=document.getElementById("answers");
+const feedback=document.getElementById("feedback");
+const next=document.getElementById("next");
+function show(){
+locked=false;feedback.textContent="";next.hidden=true;
+document.getElementById("progress").textContent=`Pytanie ${current+1} z ${questions.length}`;
+question.textContent=questions[current][0];answers.innerHTML="";
+questions[current][1].forEach((answer,i)=>{
+const button=document.createElement("button");
+button.className="answer";button.textContent=answer;
+button.onclick=()=>{
+if(locked)return;locked=true;
+if(i===questions[current][2]){score++;button.style.background="#168447";feedback.textContent="✅ Dobra odpowiedź!";}
+else{button.style.background="#a52b38";feedback.textContent="❌ Poprawna odpowiedź: "+questions[current][1][questions[current][2]];}
+Array.from(answers.children).forEach(b=>b.disabled=true);
+next.hidden=false;
+};
+answers.appendChild(button);
+});
+}
+next.onclick=()=>{
+current++;
+if(current<questions.length)show();
+else{
+document.querySelector("main").innerHTML=`<h1>🏆 KONIEC QUIZU!</h1><h2>Twój wynik: ${score}/${questions.length}</h2><p>${score===5?"Jesteś mistrzem gamingu! 🔥":"Dobra robota! Trenuj dalej! 🎮"}</p><button id="restart" class="answer">Zagraj ponownie</button>`;
+document.getElementById("restart").onclick=()=>location.reload();
+}
+};
+show();
+</script>
+</body>
+</html>
